@@ -23,12 +23,56 @@ final class Date_CalculatorUITests: XCTestCase {
     }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    func testMainCalculatorsAppear() throws {
         let app = XCUIApplication()
         app.launch()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        XCTAssertTrue(app.staticTexts["DateCal"].exists)
+        XCTAssertTrue(app.staticTexts["Days After / Before"].exists)
+        XCTAssertTrue(app.staticTexts["Days Between"].exists)
+    }
+
+    @MainActor
+    func testDefaultResultsAndDirectionSwitch() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let offsetResult = app.staticTexts["offsetResult"]
+        let betweenResult = app.staticTexts["betweenResult"]
+        let beforeButton = app.buttons["Before"]
+        let dayInput = app.textFields["daysInput"]
+
+        XCTAssertEqual(offsetResult.label, formattedDate(daysFromToday: 1))
+        XCTAssertEqual(betweenResult.label, "0 days")
+
+        beforeButton.tap()
+        XCTAssertEqual(offsetResult.label, formattedDate(daysFromToday: -1))
+
+        dayInput.tap()
+        clearText(in: dayInput)
+        dayInput.typeText("0")
+        XCTAssertEqual(offsetResult.label, formattedDate(daysFromToday: 0))
+    }
+
+    private func formattedDate(daysFromToday offset: Int) -> String {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let resultDate = calendar.date(byAdding: .day, value: offset, to: today) ?? today
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.timeZone = TimeZone.current
+        formatter.dateFormat = "MMMM d, yyyy"
+        return formatter.string(from: resultDate)
+    }
+
+    private func clearText(in element: XCUIElement) {
+        guard let currentValue = element.value as? String else {
+            return
+        }
+
+        let deleteString = String(repeating: XCUIKeyboardKey.delete.rawValue, count: currentValue.count)
+        element.typeText(deleteString)
     }
 
     @MainActor

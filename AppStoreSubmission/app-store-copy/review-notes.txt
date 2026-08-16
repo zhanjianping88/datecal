@@ -1,0 +1,9 @@
+DateCal is a standalone iPhone app for simple date calculations.
+
+Important review notes:
+- The app does not require sign in.
+- The app does not include purchases or subscriptions.
+- The app does not collect user data.
+- The app does not use tracking.
+- All calculations happen on-device.
+- The app only lets users calculate dates after or before a selected day and count the days between two dates.
